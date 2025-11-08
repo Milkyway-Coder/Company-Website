@@ -1,0 +1,237 @@
+<!-- templates/careers.html -->
+{% extends "base.html" %}
+
+{% block title %}Careers - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">Join Our Team</h1>
+        <p class="hero-subtitle">Build your career with innovative technology leaders</p>
+        <div class="hero-buttons" style="margin-top: 2rem;">
+            <a href="#openings" class="btn btn-primary">View Openings</a>
+            {% if session.user_id %}
+            <a href="/user/dashboard" class="btn btn-secondary">My Dashboard</a>
+            {% else %}
+            <a href="/user/login" class="btn btn-secondary">Login to Apply</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Why Work With Us?</h2>
+            <p style="font-size: 1.1rem; color: #64748b;">Join a team of passionate professionals dedicated to innovation and excellence</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Competitive Salary</h3>
+                <p>Industry-leading compensation packages with performance bonuses</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏥</div>
+                <h3>Health Benefits</h3>
+                <p>Comprehensive health insurance for you and your family</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Learning & Development</h3>
+                <p>Continuous learning opportunities and skill enhancement programs</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏖️</div>
+                <h3>Work-Life Balance</h3>
+                <p>Flexible work hours and generous paid time off</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Career Growth</h3>
+                <p>Clear career progression paths and leadership opportunities</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Remote Work</h3>
+                <p>Hybrid and remote work options available</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="openings" style="background: var(--light-color);">
+    <div class="container">
+        <h2 class="section-title">Current Openings ({{ jobs|length }})</h2>
+        
+        {% if not session.user_id %}
+        <div class="card" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left: 4px solid var(--primary-color); margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 3rem;">🔐</div>
+                <div style="flex: 1;">
+                    <h3 style="color: var(--primary-color); margin: 0 0 0.5rem 0;">Login to Apply</h3>
+                    <p style="margin: 0; color: #1e40af;">
+                        Create an account or login to apply for jobs and track your applications.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="/user/login" class="btn btn-primary">Login</a>
+                    <a href="/user/register" class="btn btn-secondary">Register</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if jobs %}
+        <div style="margin-bottom: 2rem;">
+            <div class="form-group" style="max-width: 500px; margin: 0 auto;">
+                <input type="text" class="form-control" id="searchJobs" placeholder="Search by title, department, or location..." onkeyup="searchJobs()">
+            </div>
+        </div>
+
+        <div style="display: grid; gap: 1.5rem;" id="jobsGrid">
+            {% for job in jobs %}
+            <div class="card job-card" data-title="{{ job.title|lower }}" data-dept="{{ job.department|lower }}" data-loc="{{ job.location|lower }}" style="border-left: 4px solid var(--primary-color); transition: all 0.3s;">
+                <div style="display: flex; justify-content: space-between; align-items: start; gap: 2rem; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 300px;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">{{ job.title }}</h3>
+                        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 1rem 0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">🏢</span>
+                                <span>{{ job.department }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">📍</span>
+                                <span>{{ job.location }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">⏰</span>
+                                <span>{{ job.job_type }}</span>
+                            </div>
+                        </div>
+                        <p style="color: #64748b; margin: 1rem 0;">{{ job.description[:200] }}{% if job.description|length > 200 %}...{% endif %}</p>
+                        
+                        {% if job.requirements %}
+                        <div style="margin-top: 1rem;">
+                            <strong style="color: var(--dark-color);">Required Skills:</strong>
+                            <div class="project-tags" style="margin-top: 0.5rem;">
+                                {% for req in job.requirements.split(',')[:5] %}
+                                <span class="tag" style="background: var(--secondary-color);">{{ req.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="text-align: right; display: flex; flex-direction: column; gap: 0.5rem;">
+                        {% if session.user_id %}
+                            {% if job.id in saved_job_ids %}
+                            <a href="/user/unsave-job/{{ job.id }}" class="btn btn-secondary" style="min-width: 150px;">
+                                ★ Saved
+                            </a>
+                            {% else %}
+                            <a href="/user/save-job/{{ job.id }}" class="btn btn-secondary" style="min-width: 150px;">
+                                ☆ Save Job
+                            </a>
+                            {% endif %}
+                            <a href="/user/apply/{{ job.id }}" class="btn btn-primary" style="min-width: 150px;">
+                                Apply Now →
+                            </a>
+                        {% else %}
+                            <a href="/user/login?redirect=/user/apply/{{ job.id }}" class="btn btn-primary" style="min-width: 150px;">
+                                Login to Apply
+                            </a>
+                        {% endif %}
+                        <p style="color: #64748b; font-size: 0.875rem; margin: 0.5rem 0 0;">Posted: {{ job.created_at }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="noJobResults" style="display: none;" class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <p>No jobs found matching your search.</p>
+                <button onclick="clearJobSearch()" class="btn btn-secondary" style="margin-top: 1rem;">Clear Search</button>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="card" style="text-align: center; padding: 4rem 2rem;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">💼</div>
+            <h2>No Open Positions</h2>
+            <p style="color: #64748b; margin: 1rem 0 2rem;">We don't have any open positions at the moment, but we're always looking for talented individuals!</p>
+            <a href="/contact" class="btn btn-primary">Contact HR</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="card" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-left: 4px solid var(--primary-color);">
+            <h2 style="color: var(--primary-color);">📝 Application Tips</h2>
+            <ul style="margin-top: 1rem; line-height: 2; color: var(--text-color);">
+                <li>✅ Create an account to save your progress and track applications</li>
+                <li>✅ Complete your profile with all required information</li>
+                <li>✅ Upload an updated resume highlighting relevant experience</li>
+                <li>✅ Write a personalized cover letter for each position</li>
+                <li>✅ Our AI will analyze your profile for job fit</li>
+                <li>✅ Track your application status in your dashboard</li>
+            </ul>
+        </div>
+
+        {% if not session.user_id %}
+        <div style="text-align: center; margin-top: 2rem; padding: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white;">
+            <h2 style="color: white; margin-bottom: 1rem;">Ready to Start Your Career Journey?</h2>
+            <p style="opacity: 0.9; margin-bottom: 2rem; font-size: 1.1rem;">Create your account and apply to multiple positions with ease</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/user/register" class="btn btn-primary" style="background: white; color: var(--primary-color);">
+                    Register Now
+                </a>
+                <a href="/user/login" class="btn btn-secondary" style="border-color: white; color: white;">
+                    Already Have an Account? Login
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+function searchJobs() {
+    const input = document.getElementById('searchJobs').value.toLowerCase();
+    const jobs = document.querySelectorAll('.job-card');
+    let visibleCount = 0;
+    
+    jobs.forEach(job => {
+        const title = job.dataset.title;
+        const dept = job.dataset.dept;
+        const loc = job.dataset.loc;
+        
+        if (title.includes(input) || dept.includes(input) || loc.includes(input)) {
+            job.style.display = 'block';
+            visibleCount++;
+        } else {
+            job.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('noJobResults').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function clearJobSearch() {
+    document.getElementById('searchJobs').value = '';
+    searchJobs();
+}
+</script>
+
+<style>
+.job-card:hover {
+    border-left-color: var(--secondary-color);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

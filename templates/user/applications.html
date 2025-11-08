@@ -1,0 +1,202 @@
+<!-- templates/user/applications.html -->
+{% extends "base.html" %}
+
+{% block title %}My Applications - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<div class="admin-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <h1 style="color: white;">My Job Applications</h1>
+        <div class="admin-nav" style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem;">
+            <a href="/user/dashboard" style="color: white;">Dashboard</a>
+            <a href="/user/applications" style="background: rgba(255,255,255,0.2); color: white;">My Applications</a>
+            <a href="/user/notifications" style="color: white;">Notifications</a>
+            <a href="/careers" style="color: white;">Browse Jobs</a>
+            <a href="/user/profile" style="color: white;">Profile</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form method="GET" action="/user/applications">
+                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0;">
+                        <label for="status">Filter by Status</label>
+                        <select class="form-control" id="status" name="status" onchange="this.form.submit()" style="width: 200px;">
+                            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Applications</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="shortlisted" {% if status_filter == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                            <option value="selected" {% if status_filter == 'selected' %}selected{% endif %}>Selected</option>
+                            <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    {% if status_filter != 'all' %}
+                    <a href="/user/applications" class="btn btn-secondary">Clear Filter</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Applications List -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 class="card-title" style="margin: 0;">
+                    Applications ({{ applications|length }})
+                </h2>
+            </div>
+
+            {% if applications %}
+            <div class="applications-grid">
+                {% for app in applications %}
+                <div class="application-card" style="border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5rem; transition: all 0.3s;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div style="flex: 1;">
+                            <h3 style="color: var(--primary-color); margin: 0 0 0.5rem 0; font-size: 1.25rem;">
+                                {{ app.job_title }}
+                            </h3>
+                            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                                <span style="color: #64748b;">🏢 {{ app.department }}</span>
+                                <span style="color: #64748b;">📍 {{ app.location }}</span>
+                                <span style="color: #64748b;">💼 {{ app.job_type }}</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge 
+                                {% if app.status == 'selected' %}badge-success
+                                {% elif app.status == 'shortlisted' %}badge-warning
+                                {% elif app.status == 'rejected' %}badge-error
+                                {% else %}badge-info{% endif %}"
+                                style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                {% if app.status == 'selected' %}✓
+                                {% elif app.status == 'shortlisted' %}★
+                                {% elif app.status == 'rejected' %}✗
+                                {% else %}⏳{% endif %}
+                                {{ app.status|title }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--light-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <p style="margin: 0 0 0.5rem 0; color: #64748b; font-size: 0.85rem;">AI Match Score</p>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="height: 100%; background: 
+                                            {% if app.ai_score >= 70 %}var(--success-color)
+                                            {% elif app.ai_score >= 40 %}var(--warning-color)
+                                            {% else %}var(--primary-color){% endif %}; 
+                                            width: {{ app.ai_score }}%; transition: width 1s;"></div>
+                                    </div>
+                                    <strong style="color: var(--dark-color);">{{ app.ai_score }}%</strong>
+                                </div>
+                            </div>
+                            <div>
+                                <p style="margin: 0 0 0.5rem 0; color: #64748b; font-size: 0.85rem;">Applied On</p>
+                                <strong style="color: var(--dark-color);">{{ app.created_at }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if app.status == 'selected' %}
+                    <div style="padding: 1rem; background: #dcfce7; border-radius: 8px; border-left: 4px solid var(--success-color); margin-bottom: 1rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #166534;">🎉 Congratulations!</h4>
+                        <p style="margin: 0; color: #166534; font-size: 0.9rem;">
+                            You have been selected for this position. Our HR team will contact you soon.
+                        </p>
+                    </div>
+                    {% elif app.status == 'shortlisted' %}
+                    <div style="padding: 1rem; background: #fef3c7; border-radius: 8px; border-left: 4px solid var(--warning-color); margin-bottom: 1rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #92400e;">⭐ Shortlisted!</h4>
+                        <p style="margin: 0; color: #92400e; font-size: 0.9rem;">
+                            Your application has been shortlisted. Stay tuned for further updates.
+                        </p>
+                    </div>
+                    {% elif app.status == 'rejected' %}
+                    <div style="padding: 1rem; background: #fee2e2; border-radius: 8px; border-left: 4px solid var(--error-color); margin-bottom: 1rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #991b1b;">Application Status</h4>
+                        <p style="margin: 0; color: #991b1b; font-size: 0.9rem;">
+                            Thank you for your interest. We'll keep your profile for future opportunities.
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    {% if app.cover_letter %}
+                    <details style="margin-top: 1rem;">
+                        <summary style="cursor: pointer; color: var(--primary-color); font-weight: 600; padding: 0.5rem 0;">
+                            View Cover Letter
+                        </summary>
+                        <div style="margin-top: 1rem; padding: 1rem; background: var(--light-color); border-radius: 8px; white-space: pre-wrap; font-size: 0.9rem; max-height: 150px; overflow-y: auto;">
+                            {{ app.cover_letter }}
+                        </div>
+                    </details>
+                    {% endif %}
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                        <div style="font-size: 0.85rem; color: #64748b;">
+                            Last updated: {{ app.updated_at or app.created_at }}
+                        </div>
+                        {% if app.status == 'pending' %}
+                        <span style="color: #64748b; font-size: 0.85rem;">⏳ Under review...</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 4rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📋</div>
+                <h3>No Applications Found</h3>
+                <p style="color: #64748b; margin: 1rem 0 2rem;">
+                    {% if status_filter != 'all' %}
+                        No applications with "{{ status_filter }}" status.
+                    {% else %}
+                        You haven't applied to any jobs yet.
+                    {% endif %}
+                </p>
+                <a href="/careers" class="btn btn-primary">Browse Open Positions</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Application Tips -->
+        <div class="card" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-left: 4px solid var(--primary-color); margin-top: 2rem;">
+            <h3 style="color: var(--primary-color);">📌 Application Status Guide</h3>
+            <div style="display: grid; gap: 1rem; margin-top: 1rem;">
+                <div style="display: flex; gap: 1rem; align-items: start;">
+                    <span class="badge badge-info">Pending</span>
+                    <p style="margin: 0; flex: 1;">Your application is under review by our recruitment team.</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: start;">
+                    <span class="badge badge-warning">Shortlisted</span>
+                    <p style="margin: 0; flex: 1;">Congratulations! You've been shortlisted for the next round.</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: start;">
+                    <span class="badge badge-success">Selected</span>
+                    <p style="margin: 0; flex: 1;">You've been selected! Our HR team will contact you soon.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.applications-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.application-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15);
+    transform: translateY(-2px);
+}
+
+details[open] summary {
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,22 @@
+<!-- templates/404.html -->
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section style="padding: 100px 0; text-align: center;">
+    <div class="container">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <div style="font-size: 8rem; font-weight: bold; color: var(--primary-color); margin-bottom: 1rem;">404</div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Page Not Found</h1>
+            <p style="font-size: 1.2rem; color: #64748b; margin-bottom: 2rem;">
+                Oops! The page you're looking for doesn't exist or has been moved.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="/" class="btn btn-primary">Go Home</a>
+                <a href="/contact" class="btn btn-secondary">Contact Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

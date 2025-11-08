@@ -1,0 +1,331 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p style="color: #64748b; margin-top: 0.5rem;">Welcome back, {{ session.admin_username }}! 👋</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <span style="color: #64748b; font-size: 0.9rem;">Last login: {{ "now"|default("Today") }}</span>
+                <a href="/admin/logout" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Logout</a>
+            </div>
+        </div>
+        <div class="admin-nav">
+            <a href="/admin/dashboard" style="background: var(--primary-color); color: white;">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/admin/applications">Applications</a>
+            <a href="/admin/blog">Manage Blog</a>
+            <a href="/" target="_blank">View Site</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <!-- Overview Stats -->
+        <h2 style="margin-bottom: 1.5rem;">Overview Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                <div class="stat-number" style="color: white;">{{ stats.contacts }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Contact Submissions</div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">📧 New inquiries</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+                <div class="stat-number" style="color: white;">{{ stats.applications }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Total Applications</div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">👥 {{ stats.pending or 0 }} pending review</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+                <div class="stat-number" style="color: white;">{{ stats.active_jobs }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Active Job Posts</div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">💼 Open positions</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);">
+                <div class="stat-number" style="color: white;">{{ stats.blog_posts }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Blog Posts</div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">📝 Published content</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="margin-top: 3rem;">
+            <h2 style="margin-bottom: 1.5rem;">Quick Actions</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <a href="/admin/jobs" class="card" style="text-decoration: none; color: inherit; transition: all 0.3s; border-left: 4px solid var(--primary-color);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2.5rem;">➕</div>
+                        <div>
+                            <h3 style="margin: 0; color: var(--primary-color);">Post New Job</h3>
+                            <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.9rem;">Add a new job opening</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/admin/applications" class="card" style="text-decoration: none; color: inherit; transition: all 0.3s; border-left: 4px solid var(--success-color);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2.5rem;">👀</div>
+                        <div>
+                            <h3 style="margin: 0; color: var(--success-color);">Review Applications</h3>
+                            <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.9rem;">{{ stats.pending or 0 }} pending review</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/admin/blog" class="card" style="text-decoration: none; color: inherit; transition: all 0.3s; border-left: 4px solid var(--secondary-color);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2.5rem;">✍️</div>
+                        <div>
+                            <h3 style="margin: 0; color: var(--secondary-color);">Write Blog Post</h3>
+                            <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.9rem;">Create new content</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/selected-candidates" class="card" style="text-decoration: none; color: inherit; transition: all 0.3s; border-left: 4px solid var(--warning-color);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2.5rem;">🎉</div>
+                        <div>
+                            <h3 style="margin: 0; color: var(--warning-color);">View Selected</h3>
+                            <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.9rem;">{{ stats.selected or 0 }} candidates selected</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;">
+            <!-- Recent Contact Submissions -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Recent Contacts</h2>
+                    <span class="badge badge-info">{{ recent_contacts|length }} shown</span>
+                </div>
+                <div class="card">
+                    {% if recent_contacts %}
+                    <div style="overflow-x: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contact in recent_contacts %}
+                                <tr>
+                                    <td><strong>{{ contact.name }}</strong></td>
+                                    <td>{{ contact.email }}</td>
+                                    <td style="font-size: 0.875rem; color: #64748b;">{{ contact.created_at }}</td>
+                                    <td>
+                                        <button onclick="viewContact({{ contact.id }})" class="btn-action" title="View Details" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">👁️</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; color: #64748b;">
+                        <p>No contact submissions yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Job Applications -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Recent Applications</h2>
+                    <a href="/admin/applications" class="badge badge-primary" style="text-decoration: none;">View All →</a>
+                </div>
+                <div class="card">
+                    {% if recent_applications %}
+                    <div style="overflow-x: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Position</th>
+                                    <th>AI Score</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in recent_applications %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ app.name }}</strong>
+                                        <div style="font-size: 0.875rem; color: #64748b;">{{ app.email }}</div>
+                                    </td>
+                                    <td>{{ app.job_title }}</td>
+                                    <td>
+                                        <span class="badge {% if app.ai_score >= 70 %}badge-success{% elif app.ai_score >= 40 %}badge-warning{% else %}badge-info{% endif %}">
+                                            {{ app.ai_score }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/applications" class="btn-action" title="Review" style="text-decoration: none; font-size: 1.2rem;">👉</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; color: #64748b;">
+                        <p>No applications yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Status Distribution -->
+        {% if stats.applications > 0 %}
+        <div style="margin-top: 3rem;">
+            <h2 style="margin-bottom: 1.5rem;">Application Status Overview</h2>
+            <div class="card">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #3b82f6;">{{ stats.pending or 0 }}</div>
+                        <div style="color: #64748b; font-size: 0.9rem;">Pending</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;">{{ stats.shortlisted or 0 }}</div>
+                        <div style="color: #64748b; font-size: 0.9rem;">Shortlisted</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #10b981;">{{ stats.selected or 0 }}</div>
+                        <div style="color: #64748b; font-size: 0.9rem;">Selected</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #ef4444;">{{ stats.rejected or 0 }}</div>
+                        <div style="color: #64748b; font-size: 0.9rem;">Rejected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- System Info -->
+        <div style="margin-top: 3rem;">
+            <div class="card" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem;">
+                    <div>
+                        <h3 style="margin: 0 0 0.5rem 0;">System Status</h3>
+                        <p style="color: #64748b; margin: 0;">All systems operational ✅</p>
+                    </div>
+                    <div style="display: flex; gap: 2rem;">
+                        <div>
+                            <div style="font-size: 0.875rem; color: #64748b;">Database</div>
+                            <div style="font-weight: 600; color: var(--success-color);">Connected</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.875rem; color: #64748b;">Server</div>
+                            <div style="font-weight: 600; color: var(--success-color);">Running</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.875rem; color: #64748b;">Storage</div>
+                            <div style="font-weight: 600; color: var(--success-color);">Available</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Detail Modal -->
+<div id="contactModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>Contact Details</h2>
+        <div id="contactDetails" style="margin-top: 1.5rem; line-height: 1.8;">
+            <!-- Content loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<script>
+function viewContact(contactId) {
+    // This would fetch contact details via API in a real implementation
+    openModal('contactModal');
+    document.getElementById('contactDetails').innerHTML = '<p>Loading contact details...</p>';
+    
+    // Simulate loading - in production, replace with actual API call
+    setTimeout(() => {
+        document.getElementById('contactDetails').innerHTML = `
+            <p><strong>Contact ID:</strong> ${contactId}</p>
+            <p><strong>Status:</strong> New inquiry</p>
+            <p style="margin-top: 1rem; padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                Contact details would be displayed here in the full implementation.
+            </p>
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                <button class="btn btn-primary" onclick="closeModal('contactModal')">Mark as Read</button>
+                <button class="btn btn-secondary" onclick="closeModal('contactModal')">Close</button>
+            </div>
+        `;
+    }, 500);
+}
+</script>
+
+<style>
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.btn-action:hover {
+    transform: scale(1.2);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 600px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.modal-close:hover {
+    color: var(--dark-color);
+}
+
+@media (max-width: 968px) {
+    section > .container > div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

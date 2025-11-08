@@ -1,0 +1,395 @@
+<!-- templates/admin/applications.html -->
+{% extends "base.html" %}
+
+{% block title %}Job Applications - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container">
+        <h1>Job Applications</h1>
+        <div class="admin-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/admin/applications" style="background: var(--primary-color); color: white;">Applications</a>
+            <a href="/admin/blog">Manage Blog</a>
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <div class="filter-bar">
+            <form method="GET" action="/admin/applications">
+                <div style="display: flex; gap: 1rem; align-items: end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0;">
+                        <label for="min_score">Minimum AI Score</label>
+                        <input type="number" class="form-control" id="min_score" name="min_score" value="{{ filter_score }}" min="0" max="100" style="width: 120px;">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label for="status">Status</label>
+                        <select class="form-control" id="status" name="status" style="width: 150px;">
+                            <option value="all" {% if filter_status == 'all' %}selected{% endif %}>All</option>
+                            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="reviewed" {% if filter_status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                            <option value="shortlisted" {% if filter_status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                            <option value="selected" {% if filter_status == 'selected' %}selected{% endif %}>Selected</option>
+                            <option value="rejected" {% if filter_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a href="/admin/applications" class="btn btn-secondary">Clear Filters</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                <h2 class="card-title" style="margin: 0;">Applications ({{ applications|length }} results)</h2>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search applications..." style="max-width: 300px;" onkeyup="searchTable('searchInput', 'applicationsTable')">
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="table" id="applicationsTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Skills</th>
+                            <th>Experience</th>
+                            <th>AI Score</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td><strong>{{ app.name }}</strong></td>
+                            <td>{{ app.job_title }}</td>
+                            <td>{{ app.email }}</td>
+                            <td>{{ app.phone }}</td>
+                            <td>{{ app.skills }}</td>
+                            <td>{{ app.experience }}</td>
+                            <td>
+                                <span class="badge {% if app.ai_score >= 70 %}badge-success{% elif app.ai_score >= 40 %}badge-warning{% else %}badge-info{% endif %}">
+                                    {{ app.ai_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if app.status == 'selected' %}badge-success
+                                    {% elif app.status == 'rejected' %}badge-error
+                                    {% elif app.status == 'shortlisted' %}badge-warning
+                                    {% else %}badge-info{% endif %}">
+                                    {{ app.status|title }}
+                                </span>
+                            </td>
+                            <td style="font-size: 0.875rem;">{{ app.created_at }}</td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <button onclick="viewApplication({{ app.id }})" class="btn-action btn-view" title="View Details">
+                                        👁️
+                                    </button>
+                                    {% if app.status != 'selected' %}
+                                    <form method="POST" action="/admin/application/{{ app.id }}/update" style="display: inline;">
+                                        <input type="hidden" name="status" value="selected">
+                                        <button type="submit" class="btn-action btn-accept" title="Accept" onclick="return confirm('Accept this application?')">
+                                            ✓
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% if app.status != 'rejected' %}
+                                    <form method="POST" action="/admin/application/{{ app.id }}/update" style="display: inline;">
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button type="submit" class="btn-action btn-reject" title="Reject" onclick="return confirm('Reject this application?')">
+                                            ✗
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% if app.status == 'pending' %}
+                                    <form method="POST" action="/admin/application/{{ app.id }}/update" style="display: inline;">
+                                        <input type="hidden" name="status" value="shortlisted">
+                                        <button type="submit" class="btn-action btn-shortlist" title="Shortlist" onclick="return confirm('Shortlist this application?')">
+                                            ⭐
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if not applications %}
+            <div style="text-align: center; padding: 3rem; color: #64748b;">
+                <p>No applications found matching your criteria.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Application Details Modal -->
+<div id="applicationModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <span class="modal-close" onclick="closeModal('applicationModal')">&times;</span>
+        <h2 id="modalTitle">Application Details</h2>
+        <div id="modalBody">
+            <!-- Content loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Resume Preview Modal -->
+<div id="resumeModal" class="modal">
+    <div class="modal-content" style="max-width: 90%; max-height: 90vh; padding: 0; overflow: hidden;">
+        <span class="modal-close" onclick="closeModal('resumeModal')" style="background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 10;">&times;</span>
+        <div id="resumePreview" style="width: 100%; height: 85vh; overflow: auto;">
+            <!-- Resume preview loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function viewApplication(appId) {
+    openModal('applicationModal');
+    document.getElementById('modalBody').innerHTML = '<p style="text-align: center; padding: 2rem;">Loading application details...</p>';
+    
+    fetch(`/admin/application/${appId}/details`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('modalTitle').textContent = `Application: ${data.name}`;
+            document.getElementById('modalBody').innerHTML = `
+                <div style="line-height: 1.8;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <p style="margin: 0.5rem 0;"><strong>Name:</strong> ${data.name}</p>
+                            <p style="margin: 0.5rem 0;"><strong>Email:</strong> ${data.email}</p>
+                            <p style="margin: 0.5rem 0;"><strong>Phone:</strong> ${data.phone}</p>
+                        </div>
+                        <div>
+                            <p style="margin: 0.5rem 0;"><strong>Position:</strong> ${data.job_title}</p>
+                            <p style="margin: 0.5rem 0;"><strong>Applied Date:</strong> ${data.created_at}</p>
+                            <p style="margin: 0.5rem 0;"><strong>AI Match Score:</strong> <span class="badge badge-info">${data.ai_score}%</span></p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--light-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="margin: 0.5rem 0;"><strong>Skills:</strong> ${data.skills}</p>
+                        <p style="margin: 0.5rem 0;"><strong>Experience:</strong> ${data.experience}</p>
+                        <p style="margin: 0.5rem 0;"><strong>Education:</strong> ${data.education}</p>
+                        <p style="margin: 0.5rem 0;"><strong>Status:</strong> <span class="badge badge-info">${data.status}</span></p>
+                    </div>
+                    
+                    ${data.cover_letter && data.cover_letter !== 'No cover letter provided' ? `
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Cover Letter:</strong>
+                            <div style="white-space: pre-wrap; background: var(--light-color); padding: 1rem; border-radius: 8px; margin-top: 0.5rem; max-height: 200px; overflow-y: auto;">
+                                ${data.cover_letter}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${data.resume_filename ? `
+                        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border-color);">
+                            <strong>Resume:</strong>
+                            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button onclick="previewResume('${data.resume_filename}')" class="btn btn-primary">
+                                    👁️ Preview Resume
+                                </button>
+                                <a href="/uploads/resumes/${data.resume_filename}" class="btn btn-secondary" download>
+                                    📥 Download Resume
+                                </a>
+                            </div>
+                        </div>
+                    ` : '<p style="color: #64748b; margin-top: 1rem;">No resume uploaded</p>'}
+                </div>
+            `;
+        })
+        .catch(error => {
+            document.getElementById('modalBody').innerHTML = '<p style="color: var(--error-color); text-align: center; padding: 2rem;">Error loading application details. Please try again.</p>';
+            console.error('Error:', error);
+        });
+}
+
+function previewResume(filename) {
+    const resumePath = `/uploads/resumes/${filename}`;
+    const extension = filename.split('.').pop().toLowerCase();
+    
+    openModal('resumeModal');
+    
+    // Handle different file types
+    if (extension === 'pdf') {
+        // PDF Preview
+        document.getElementById('resumePreview').innerHTML = `
+            <iframe src="${resumePath}" 
+                    style="width: 100%; height: 100%; border: none;" 
+                    type="application/pdf">
+                <p>Your browser does not support PDF preview. 
+                   <a href="${resumePath}" download>Download the resume</a> instead.</p>
+            </iframe>
+        `;
+    } else if (['jpg', 'jpeg', 'png', 'gif'].includes(extension)) {
+        // Image Preview
+        document.getElementById('resumePreview').innerHTML = `
+            <div style="display: flex; justify-content: center; align-items: center; padding: 2rem; background: #f5f5f5; height: 100%;">
+                <img src="${resumePath}" 
+                     style="max-width: 100%; max-height: 100%; object-fit: contain;" 
+                     alt="Resume">
+            </div>
+        `;
+    } else if (['doc', 'docx'].includes(extension)) {
+        // Word Document - Use Google Docs Viewer
+        document.getElementById('resumePreview').innerHTML = `
+            <iframe src="https://docs.google.com/viewer?url=${encodeURIComponent(window.location.origin + resumePath)}&embedded=true" 
+                    style="width: 100%; height: 100%; border: none;">
+                <p>Unable to preview this document. 
+                   <a href="${resumePath}" download>Download the resume</a> instead.</p>
+            </iframe>
+        `;
+    } else {
+        // Unsupported format
+        document.getElementById('resumePreview').innerHTML = `
+            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3rem; height: 100%;">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">Preview not available for this file type (.${extension})</p>
+                <a href="${resumePath}" class="btn btn-primary" download>
+                    📥 Download Resume
+                </a>
+            </div>
+        `;
+    }
+}
+</script>
+
+<style>
+.btn-action {
+    border: 1px solid transparent;
+    background: var(--light-color);
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-view {
+    color: #3b82f6;
+    border-color: #3b82f6;
+}
+
+.btn-view:hover {
+    background: #3b82f6;
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-accept {
+    color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-accept:hover {
+    background: var(--success-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-reject {
+    color: var(--error-color);
+    border-color: var(--error-color);
+}
+
+.btn-reject:hover {
+    background: var(--error-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-shortlist {
+    color: var(--warning-color);
+    border-color: var(--warning-color);
+}
+
+.btn-shortlist:hover {
+    background: var(--warning-color);
+    color: white;
+    transform: scale(1.1);
+}
+
+.badge-error {
+    background: var(--error-color);
+    color: white;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background-color: white;
+    margin: 3% auto;
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 700px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    position: relative;
+    animation: slideDown 0.3s;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close {
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.3s;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    color: var(--dark-color);
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        margin: 10% 5%;
+        max-width: 90%;
+    }
+}
+</style>
+{% endblock %}

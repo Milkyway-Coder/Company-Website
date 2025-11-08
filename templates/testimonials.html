@@ -1,0 +1,46 @@
+<!-- templates/testimonials.html -->
+{% extends "base.html" %}
+
+{% block title %}Testimonials - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">Client Testimonials</h1>
+        <p class="hero-subtitle">What our clients say about us</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="testimonials-grid">
+            {% for testimonial in testimonials %}
+            <div class="testimonial-card">
+                <div class="testimonial-rating">
+                    {% for i in range(testimonial.rating) %}⭐{% endfor %}
+                </div>
+                <p class="testimonial-text">"{{ testimonial.content }}"</p>
+                <div class="testimonial-author">
+                    <strong>{{ testimonial.client_name }}</strong>
+                    <span>{{ testimonial.position }}{% if testimonial.company %}, {{ testimonial.company }}{% endif %}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not testimonials %}
+        <div class="card" style="text-align: center;">
+            <p>No testimonials available at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Want to Work With Us?</h2>
+        <p>Join our list of satisfied clients</p>
+        <a href="/contact" class="btn btn-primary">Get Started</a>
+    </div>
+</section>
+{% endblock %}

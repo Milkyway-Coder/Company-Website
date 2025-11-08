@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Services - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">Our Services</h1>
+        <p class="hero-subtitle">Comprehensive IT solutions tailored to your needs</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                <div class="service-icon">
+                    {% if service.icon == 'code' %}💻
+                    {% elif service.icon == 'smartphone' %}📱
+                    {% elif service.icon == 'brain' %}🧠
+                    {% elif service.icon == 'cloud' %}☁️
+                    {% elif service.icon == 'megaphone' %}📢
+                    {% elif service.icon == 'palette' %}🎨
+                    {% else %}⚙️{% endif %}
+                </div>
+                <h3>{{ service.title }}</h3>
+                <p>{{ service.description }}</p>
+                <a href="/contact" class="btn btn-primary" style="margin-top: 1rem;">Get Started</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Need a Custom Solution?</h2>
+        <p>Let's discuss your unique requirements and build something amazing together</p>
+        <a href="/contact" class="btn btn-primary">Contact Us</a>
+    </div>
+</section>
+{% endblock %}

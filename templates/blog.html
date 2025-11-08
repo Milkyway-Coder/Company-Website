@@ -1,0 +1,139 @@
+<!-- templates/blog.html -->
+{% extends "base.html" %}
+
+{% block title %}Blog - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">Our Blog</h1>
+        <p class="hero-subtitle">Insights, updates, and tech stories from our team</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div class="form-group" style="margin: 0; max-width: 400px; flex: 1;">
+                <input type="text" class="form-control" id="searchBlog" placeholder="Search blog posts..." onkeyup="searchBlogPosts()">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="tag" onclick="filterByTag('all')" id="tag-all" style="cursor: pointer; border: none;">All Posts</button>
+                <button class="tag" onclick="filterByTag('technology')" id="tag-technology" style="cursor: pointer; border: none; background: var(--light-color); color: var(--text-color);">Technology</button>
+                <button class="tag" onclick="filterByTag('web development')" id="tag-web" style="cursor: pointer; border: none; background: var(--light-color); color: var(--text-color);">Web Dev</button>
+                <button class="tag" onclick="filterByTag('ai')" id="tag-ai" style="cursor: pointer; border: none; background: var(--light-color); color: var(--text-color);">AI/ML</button>
+            </div>
+        </div>
+
+        <div class="projects-grid" id="blogGrid">
+            {% for post in posts %}
+            <div class="project-card blog-post-card" data-title="{{ post.title|lower }}" data-tags="{{ post.tags|lower if post.tags else '' }}">
+                <div style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); padding: 2rem; color: white;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📝</div>
+                    <h3 style="color: white; margin: 0;">{{ post.title }}</h3>
+                </div>
+                <div class="project-content">
+                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1rem;">
+                        By {{ post.author }} | {{ post.created_at }}
+                    </p>
+                    
+                    <p style="margin-bottom: 1rem;">{{ post.summary or (post.content[:150] + '...' if post.content|length > 150 else post.content) }}</p>
+                    
+                    {% if post.tags %}
+                    <div class="project-tags" style="margin-bottom: 1rem;">
+                        {% for tag in post.tags.split(',')[:3] %}
+                        <span class="tag" style="background: var(--secondary-color);">{{ tag.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <a href="/blog/{{ post.id }}" class="btn btn-primary" style="width: 100%;">Read More →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not posts %}
+        <div class="card" style="text-align: center; padding: 4rem 2rem;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📰</div>
+            <h2>No Blog Posts Yet</h2>
+            <p style="color: #64748b; margin: 1rem 0 2rem;">Stay tuned for exciting content coming soon!</p>
+            <a href="/" class="btn btn-primary">Back to Home</a>
+        </div>
+        {% endif %}
+
+        <div id="noResults" style="display: none;" class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <p>No blog posts found matching your search.</p>
+                <button onclick="clearSearch()" class="btn btn-secondary" style="margin-top: 1rem;">Clear Search</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <h2>Stay Updated</h2>
+        <p>Subscribe to our newsletter for the latest tech insights and updates</p>
+        <div style="max-width: 500px; margin: 2rem auto 0; display: flex; gap: 1rem;">
+            <input type="email" class="form-control" placeholder="Enter your email" style="flex: 1;">
+            <button class="btn btn-primary">Subscribe</button>
+        </div>
+    </div>
+</section>
+
+<script>
+let currentFilter = 'all';
+
+function searchBlogPosts() {
+    const input = document.getElementById('searchBlog').value.toLowerCase();
+    const posts = document.querySelectorAll('.blog-post-card');
+    let visibleCount = 0;
+    
+    posts.forEach(post => {
+        const title = post.dataset.title;
+        const tags = post.dataset.tags;
+        const matchesFilter = currentFilter === 'all' || tags.includes(currentFilter);
+        const matchesSearch = title.includes(input) || tags.includes(input);
+        
+        if (matchesFilter && matchesSearch) {
+            post.style.display = 'block';
+            visibleCount++;
+        } else {
+            post.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function filterByTag(tag) {
+    currentFilter = tag;
+    
+    // Update button styles
+    document.querySelectorAll('[id^="tag-"]').forEach(btn => {
+        btn.style.background = 'var(--light-color)';
+        btn.style.color = 'var(--text-color)';
+    });
+    
+    const activeBtn = document.getElementById('tag-' + tag.replace(/\s+/g, '-').replace(/\//g, '-'));
+    if (activeBtn) {
+        activeBtn.style.background = 'var(--primary-color)';
+        activeBtn.style.color = 'white';
+    }
+    
+    searchBlogPosts();
+}
+
+function clearSearch() {
+    document.getElementById('searchBlog').value = '';
+    currentFilter = 'all';
+    filterByTag('all');
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    filterByTag('all');
+});
+</script>
+{% endblock %}

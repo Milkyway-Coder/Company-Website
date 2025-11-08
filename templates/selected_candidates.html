@@ -1,0 +1,295 @@
+<!-- templates/selected_candidates.html -->
+{% extends "base.html" %}
+
+{% block title %}Selected Candidates - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">🎉 Selected Candidates</h1>
+        <p class="hero-subtitle">Congratulations to our newest team members!</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="card" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-left: 4px solid var(--success-color);">
+            <h2 style="color: var(--success-color); margin-bottom: 1rem;">📢 Important Notice</h2>
+            <p style="font-size: 1.1rem;">If your name appears in the list below, congratulations! You have been selected for the position. Our HR team will contact you via email or phone within 2-3 business days with further instructions.</p>
+            <p style="margin-top: 1rem;"><strong>Please check your email regularly</strong> (including spam folder) for communication from hr@mastersolis.com</p>
+        </div>
+
+        {% if candidates %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 class="card-title" style="margin: 0;">Selected Candidates ({{ candidates|length }})</h2>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by name, email, or position..." style="max-width: 350px;" onkeyup="searchCandidates()">
+            </div>
+            
+            <div class="selected-candidates-grid" id="candidatesGrid">
+                {% for candidate in candidates %}
+                <div class="candidate-card" data-name="{{ candidate.name }}" data-email="{{ candidate.email }}" data-position="{{ candidate.job_title }}">
+                    <div class="candidate-header">
+                        <div class="candidate-avatar">
+                            {{ candidate.name[0]|upper }}
+                        </div>
+                        <div class="candidate-info">
+                            <h3>{{ candidate.name }}</h3>
+                            <p class="candidate-position">{{ candidate.job_title }}</p>
+                            <p class="candidate-department">{{ candidate.department }}</p>
+                        </div>
+                    </div>
+                    <div class="candidate-details">
+                        <div class="detail-item">
+                            <span class="detail-icon">📧</span>
+                            <span>{{ candidate.email }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">📱</span>
+                            <span>{{ candidate.phone }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">💼</span>
+                            <span>{{ candidate.experience }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">🎯</span>
+                            <span>{{ candidate.skills }}</span>
+                        </div>
+                        <div class="detail-item" style="margin-top: 0.5rem;">
+                            <span class="detail-icon">📅</span>
+                            <span>Selected on {{ candidate.created_at }}</span>
+                        </div>
+                    </div>
+                    <div class="candidate-badge">
+                        <span class="badge badge-success" style="font-size: 1rem;">✓ Selected</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card" style="background: var(--light-color); text-align: center;">
+            <h3>Next Steps for Selected Candidates</h3>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Wait for Contact</h4>
+                    <p>Our HR team will reach out within 2-3 business days</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Document Verification</h4>
+                    <p>Keep your documents ready for verification</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Onboarding Process</h4>
+                    <p>Complete onboarding and join our team!</p>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="card" style="text-align: center; padding: 4rem 2rem;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🔍</div>
+            <h2>No Selected Candidates Yet</h2>
+            <p style="color: #64748b; margin: 1rem 0 2rem;">Selected candidates will appear here once the recruitment process is completed.</p>
+            <a href="/careers" class="btn btn-primary">View Open Positions</a>
+        </div>
+        {% endif %}
+
+        <div class="card" style="background: #fef3c7; border-left: 4px solid var(--warning-color);">
+            <h3 style="color: #92400e;">❓ Have Questions?</h3>
+            <p>If you have been selected but haven't received any communication within 3 business days, please contact us:</p>
+            <ul style="margin-top: 1rem;">
+                <li>Email: <strong>hr@mastersolis.com</strong></li>
+                <li>Phone: <strong>+91-XXXX-XXXX</strong></li>
+                <li>Business Hours: Monday - Friday, 9:00 AM - 6:00 PM IST</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<script>
+function searchCandidates() {
+    const input = document.getElementById('searchInput').value.toLowerCase();
+    const candidates = document.querySelectorAll('.candidate-card');
+    let visibleCount = 0;
+    
+    candidates.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const email = card.dataset.email.toLowerCase();
+        const position = card.dataset.position.toLowerCase();
+        
+        if (name.includes(input) || email.includes(input) || position.includes(input)) {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    // Show/hide no results message
+    let noResultsMsg = document.getElementById('noResults');
+    if (visibleCount === 0 && input !== '') {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('div');
+            noResultsMsg.id = 'noResults';
+            noResultsMsg.className = 'card';
+            noResultsMsg.style.textAlign = 'center';
+            noResultsMsg.innerHTML = '<p>No candidates found matching your search.</p>';
+            document.getElementById('candidatesGrid').parentNode.appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+</script>
+
+<style>
+.selected-candidates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.candidate-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border: 2px solid transparent;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.candidate-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--success-color), #10b981);
+}
+
+.candidate-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    border-color: var(--success-color);
+}
+
+.candidate-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.candidate-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.candidate-info h3 {
+    margin: 0;
+    color: var(--dark-color);
+    font-size: 1.25rem;
+}
+
+.candidate-position {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin: 0.25rem 0;
+}
+
+.candidate-department {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.candidate-details {
+    margin: 1rem 0;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+
+.detail-icon {
+    font-size: 1.1rem;
+    min-width: 24px;
+}
+
+.candidate-badge {
+    text-align: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.step-card {
+    text-align: center;
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0 auto 1rem;
+}
+
+.step-card h4 {
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+}
+
+.step-card p {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+    .selected-candidates-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

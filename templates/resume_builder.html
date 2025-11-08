@@ -1,0 +1,319 @@
+<!-- templates/resume_builder.html -->
+{% extends "base.html" %}
+
+{% block title %}Resume Builder - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">AI Resume Builder</h1>
+        <p class="hero-subtitle">Create a professional resume in minutes</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div class="card">
+                <h2 class="card-title">Build Your Resume</h2>
+                <form id="resumeForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone *</label>
+                            <input type="tel" class="form-control" id="phone" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" class="form-control" id="location" placeholder="City, Country">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="summary">Professional Summary *</label>
+                        <textarea class="form-control" id="summary" rows="3" placeholder="Brief overview of your professional background" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma-separated) *</label>
+                        <input type="text" class="form-control" id="skills" placeholder="Python, JavaScript, React, etc." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience">Work Experience *</label>
+                        <textarea class="form-control" id="experience" rows="6" placeholder="Company Name | Position | Duration (e.g., 2020-2023)&#10;• Responsibility 1&#10;• Responsibility 2&#10;&#10;Company Name 2 | Position | Duration&#10;• Responsibility 1" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education">Education *</label>
+                        <textarea class="form-control" id="education" rows="3" placeholder="Degree | Institution | Year&#10;Bachelor of Technology | XYZ University | 2020" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="certifications">Certifications (Optional)</label>
+                        <textarea class="form-control" id="certifications" rows="2" placeholder="AWS Certified Developer, Google Cloud Professional"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="projects">Projects (Optional)</label>
+                        <textarea class="form-control" id="projects" rows="4" placeholder="Project Name - Brief description of the project and technologies used"></textarea>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" onclick="generateResume()">Generate Resume</button>
+                </form>
+            </div>
+
+            <div id="resumePreview" style="display: none; margin-top: 2rem;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 class="card-title" style="margin: 0;">Resume Preview</h2>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn btn-secondary" onclick="downloadAsText()">📄 Download TXT</button>
+                            <button class="btn btn-primary" onclick="downloadAsPDF()">📑 Download PDF</button>
+                        </div>
+                    </div>
+                    <div id="resumeContent" style="padding: 2.5rem; background: white; border: 2px solid var(--border-color); border-radius: 8px; font-family: 'Times New Roman', serif;">
+                        <!-- Resume content will be generated here -->
+                    </div>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="window.location.href='/careers'">Apply to Jobs →</button>
+                        <button class="btn btn-secondary" onclick="resetForm()">Create New Resume</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+let resumeData = {};
+
+function generateResume() {
+    const fullName = document.getElementById('fullName').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const location = document.getElementById('location').value;
+    const summary = document.getElementById('summary').value;
+    const skills = document.getElementById('skills').value;
+    const experience = document.getElementById('experience').value;
+    const education = document.getElementById('education').value;
+    const certifications = document.getElementById('certifications').value;
+    const projects = document.getElementById('projects').value;
+
+    if (!fullName || !email || !phone || !summary || !skills || !experience || !education) {
+        alert('Please fill in all required fields');
+        return;
+    }
+
+    // Store resume data
+    resumeData = {
+        fullName, email, phone, location, summary, skills,
+        experience, education, certifications, projects
+    };
+
+    const resumeHTML = `
+        <div style="max-width: 800px; margin: 0 auto; line-height: 1.6; color: #333;">
+            <!-- Header -->
+            <div style="text-align: center; border-bottom: 3px solid #2563eb; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h1 style="margin: 0 0 0.5rem 0; color: #1e293b; font-size: 2.5rem;">${fullName}</h1>
+                <div style="color: #64748b; font-size: 1rem;">
+                    ${email} • ${phone}${location ? ' • ' + location : ''}
+                </div>
+            </div>
+            
+            <!-- Professional Summary -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">PROFESSIONAL SUMMARY</h2>
+                <p style="margin: 0; text-align: justify;">${summary}</p>
+            </div>
+            
+            <!-- Skills -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">SKILLS</h2>
+                <p style="margin: 0;">${skills}</p>
+            </div>
+            
+            <!-- Work Experience -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">WORK EXPERIENCE</h2>
+                <div style="white-space: pre-line;">${experience}</div>
+            </div>
+            
+            <!-- Education -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">EDUCATION</h2>
+                <div style="white-space: pre-line;">${education}</div>
+            </div>
+            
+            ${certifications ? `
+            <!-- Certifications -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">CERTIFICATIONS</h2>
+                <div style="white-space: pre-line;">${certifications}</div>
+            </div>
+            ` : ''}
+            
+            ${projects ? `
+            <!-- Projects -->
+            <div style="margin-bottom: 1.5rem;">
+                <h2 style="color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.75rem; font-size: 1.5rem;">PROJECTS</h2>
+                <div style="white-space: pre-line;">${projects}</div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+
+    document.getElementById('resumeContent').innerHTML = resumeHTML;
+    document.getElementById('resumePreview').style.display = 'block';
+    document.getElementById('resumePreview').scrollIntoView({ behavior: 'smooth' });
+}
+
+function downloadAsText() {
+    const content = `
+${resumeData.fullName.toUpperCase()}
+${resumeData.email} | ${resumeData.phone}${resumeData.location ? ' | ' + resumeData.location : ''}
+
+${'='.repeat(80)}
+
+PROFESSIONAL SUMMARY
+${'-'.repeat(80)}
+${resumeData.summary}
+
+SKILLS
+${'-'.repeat(80)}
+${resumeData.skills}
+
+WORK EXPERIENCE
+${'-'.repeat(80)}
+${resumeData.experience}
+
+EDUCATION
+${'-'.repeat(80)}
+${resumeData.education}
+
+${resumeData.certifications ? `CERTIFICATIONS
+${'-'.repeat(80)}
+${resumeData.certifications}
+` : ''}
+${resumeData.projects ? `PROJECTS
+${'-'.repeat(80)}
+${resumeData.projects}
+` : ''}
+
+${'='.repeat(80)}
+Generated by Mastersolis Infotech Resume Builder
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${resumeData.fullName.replace(/\s+/g, '_')}_Resume.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    showToast('Resume downloaded as TXT file!', 'success');
+}
+
+function downloadAsPDF() {
+    const element = document.getElementById('resumeContent');
+    const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `${resumeData.fullName.replace(/\s+/g, '_')}_Resume.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    html2pdf().set(opt).from(element).save().then(() => {
+        showToast('Resume downloaded as PDF file!', 'success');
+    });
+}
+
+function resetForm() {
+    if (confirm('Are you sure you want to create a new resume? Current data will be lost.')) {
+        document.getElementById('resumeForm').reset();
+        document.getElementById('resumePreview').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type}`;
+    toast.textContent = message;
+    toast.style.position = 'fixed';
+    toast.style.top = '100px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '10000';
+    toast.style.minWidth = '300px';
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.transition = 'opacity 0.5s';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+// Save form data to prevent loss on accidental refresh
+window.addEventListener('beforeunload', function(e) {
+    const formData = {
+        fullName: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        location: document.getElementById('location').value,
+        summary: document.getElementById('summary').value,
+        skills: document.getElementById('skills').value,
+        experience: document.getElementById('experience').value,
+        education: document.getElementById('education').value,
+        certifications: document.getElementById('certifications').value,
+        projects: document.getElementById('projects').value
+    };
+    
+    if (Object.values(formData).some(val => val)) {
+        sessionStorage.setItem('resumeFormData', JSON.stringify(formData));
+    }
+});
+
+// Restore form data on page load
+window.addEventListener('load', function() {
+    const savedData = sessionStorage.getItem('resumeFormData');
+    if (savedData) {
+        const formData = JSON.parse(savedData);
+        Object.keys(formData).forEach(key => {
+            const element = document.getElementById(key);
+            if (element && formData[key]) {
+                element.value = formData[key];
+            }
+        });
+    }
+});
+</script>
+
+<style>
+@media print {
+    .btn, .card-title, nav, footer {
+        display: none !important;
+    }
+    #resumeContent {
+        border: none !important;
+        padding: 0 !important;
+    }
+}
+</style>
+{% endblock %}

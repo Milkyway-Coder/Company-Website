@@ -1,0 +1,86 @@
+<!-- templates/admin/manage_blog.html -->
+{% extends "base.html" %}
+
+{% block title %}Manage Blog - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container">
+        <h1>Manage Blog Posts</h1>
+        <div class="admin-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/admin/applications">Applications</a>
+            <a href="/admin/blog">Manage Blog</a>
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">Create New Blog Post</h2>
+            <form method="POST" action="/admin/blog">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label for="title">Title *</label>
+                    <input type="text" class="form-control" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="author">Author *</label>
+                    <input type="text" class="form-control" id="author" name="author" value="{{ session.admin_username }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="content">Content *</label>
+                    <textarea class="form-control" id="content" name="content" rows="10" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="tags">Tags (comma-separated)</label>
+                    <input type="text" class="form-control" id="tags" name="tags" placeholder="technology, web development">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status *</label>
+                    <select class="form-control" id="status" name="status" required>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Post</button>
+            </form>
+        </div>
+
+        <h2>Blog Posts</h2>
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    <tr>
+                        <td><strong>{{ post.title }}</strong></td>
+                        <td>{{ post.author }}</td>
+                        <td><span class="badge {% if post.status == 'published' %}badge-success{% else %}badge-warning{% endif %}">{{ post.status }}</span></td>
+                        <td>{{ post.created_at }}</td>
+                        <td>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="post_id" value="{{ post.id }}">
+                                <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;" onclick="return confirm('Delete this post?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

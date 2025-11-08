@@ -1,0 +1,64 @@
+<!-- templates/user/notifications.html -->
+{% extends "base.html" %}
+
+{% block title %}Notifications - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<div class="admin-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <h1 style="color: white;">Notifications</h1>
+        <div class="admin-nav" style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem;">
+            <a href="/user/dashboard" style="color: white;">Dashboard</a>
+            <a href="/user/applications" style="color: white;">My Applications</a>
+            <a href="/user/notifications" style="background: rgba(255,255,255,0.2); color: white;">Notifications</a>
+            <a href="/careers" style="color: white;">Browse Jobs</a>
+            <a href="/user/profile" style="color: white;">Profile</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            {% if notifications %}
+            <div class="card">
+                <h2 class="card-title">All Notifications</h2>
+                <div style="display: grid; gap: 1rem;">
+                    {% for notification in notifications %}
+                    <div style="padding: 1.5rem; background: 
+                        {% if not notification.is_read %}#f0f9ff{% else %}#f8fafc{% endif %}; 
+                        border-radius: 8px; border-left: 4px solid 
+                        {% if notification.notification_type == 'application' %}var(--primary-color)
+                        {% elif notification.notification_type == 'status_update' %}var(--warning-color)
+                        {% else %}var(--success-color){% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <h3 style="margin: 0; color: var(--dark-color);">{{ notification.title }}</h3>
+                            {% if not notification.is_read %}
+                            <span class="badge badge-primary">New</span>
+                            {% endif %}
+                        </div>
+                        <p style="margin: 0.5rem 0; color: #64748b;">{{ notification.message }}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <span style="font-size: 0.85rem; color: #94a3b8;">{{ notification.created_at }}</span>
+                            {% if not notification.is_read %}
+                            <a href="/user/notification/{{ notification.id }}/read" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+                                Mark as Read
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card" style="text-align: center; padding: 4rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🔔</div>
+                <h2>No Notifications</h2>
+                <p style="color: #64748b; margin: 1rem 0 2rem;">You don't have any notifications yet.</p>
+                <a href="/user/dashboard" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

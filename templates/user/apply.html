@@ -1,0 +1,191 @@
+<!-- templates/user/apply.html -->
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ job.title }} - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section style="padding: 80px 0; background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);">
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <!-- Job Details Card -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary-color);">
+                <div style="display: flex; gap: 1.5rem; align-items: start;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">
+                        💼
+                    </div>
+                    <div style="flex: 1;">
+                        <h2 style="margin: 0 0 0.5rem 0; color: var(--primary-color);">{{ job.title }}</h2>
+                        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <span style="color: #64748b;">🏢 {{ job.department }}</span>
+                            <span style="color: #64748b;">📍 {{ job.location }}</span>
+                            <span style="color: #64748b;">💼 {{ job.job_type }}</span>
+                        </div>
+                        <p style="color: #64748b; margin: 0;">{{ job.description }}</p>
+                        {% if job.requirements %}
+                        <div style="margin-top: 1rem;">
+                            <strong>Required Skills:</strong>
+                            <div class="project-tags" style="margin-top: 0.5rem;">
+                                {% for req in job.requirements.split(',')[:5] %}
+                                <span class="tag">{{ req.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Form -->
+            <div class="card">
+                <h2 class="card-title">Complete Your Application</h2>
+                <p style="color: #64748b; margin-bottom: 2rem;">
+                    Your profile information has been pre-filled. Review and add a cover letter to complete your application.
+                </p>
+
+                <form method="POST" action="/user/apply/{{ job.id }}">
+                    <!-- Pre-filled Information -->
+                    <div style="padding: 1.5rem; background: var(--light-color); border-radius: 8px; margin-bottom: 2rem;">
+                        <h3 style="margin: 0 0 1rem 0; color: var(--dark-color);">Your Information</h3>
+                        <div style="display: grid; gap: 1rem;">
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Name:</strong>
+                                <span>{{ user.full_name }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Email:</strong>
+                                <span>{{ user.email }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Phone:</strong>
+                                <span>{{ user.phone }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Skills:</strong>
+                                <span>{{ user.skills or 'Not specified' }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Experience:</strong>
+                                <span>{{ user.experience or 'Not specified' }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Education:</strong>
+                                <span>{{ user.education or 'Not specified' }}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 1rem;">
+                                <strong style="color: #64748b;">Resume:</strong>
+                                {% if user.resume_path %}
+                                <div>
+                                    <span style="color: var(--success-color);">✓ Uploaded</span>
+                                    <a href="/uploads/resumes/{{ user.resume_path }}" target="_blank" style="margin-left: 1rem; color: var(--primary-color);">View Resume</a>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--error-color);">⚠️ No resume uploaded</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <a href="/user/profile" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">
+                                ✏️ Update Profile Information
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if not user.resume_path or not user.skills or not user.experience or not user.education %}
+                    <div style="padding: 1rem; background: #fef3c7; border-radius: 8px; border-left: 4px solid var(--warning-color); margin-bottom: 2rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #92400e;">⚠️ Incomplete Profile</h4>
+                        <p style="margin: 0; color: #92400e;">
+                            Your profile is incomplete. Please update your profile with all required information to improve your application success rate.
+                            <a href="/user/profile" style="color: #92400e; font-weight: 600; text-decoration: underline;">Update Profile Now</a>
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Cover Letter -->
+                    <div class="form-group">
+                        <label for="cover_letter">Cover Letter (Optional but Recommended)</label>
+                        <textarea class="form-control" id="cover_letter" name="cover_letter" 
+                                  rows="10" placeholder="Dear Hiring Manager,
+
+I am writing to express my strong interest in the {{ job.title }} position at Mastersolis Infotech...
+
+Why you're a great fit for this role:
+- Relevant experience and skills
+- Passion for the company/role
+- How you can contribute to the team
+
+Thank you for considering my application.
+
+Best regards,
+{{ user.full_name }}"></textarea>
+                        <small style="color: #64748b;">
+                            💡 Tip: A well-written cover letter can significantly improve your chances!
+                        </small>
+                    </div>
+
+                    <!-- Skills Match -->
+                    {% if job.requirements and user.skills %}
+                    <div style="padding: 1.5rem; background: #dcfce7; border-radius: 8px; border-left: 4px solid var(--success-color); margin-bottom: 2rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #166534;">🎯 Skills Match Analysis</h4>
+                        <p style="margin: 0 0 1rem 0; color: #166534;">
+                            Our AI will analyze your profile against the job requirements to calculate your match score.
+                        </p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <p style="margin: 0 0 0.5rem 0; color: #166534; font-weight: 600;">Required Skills:</p>
+                                <div class="project-tags">
+                                    {% for req in job.requirements.split(',')[:5] %}
+                                    <span class="tag" style="background: #166534; color: white;">{{ req.strip() }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div>
+                                <p style="margin: 0 0 0.5rem 0; color: #166534; font-weight: 600;">Your Skills:</p>
+                                <div class="project-tags">
+                                    {% for skill in user.skills.split(',')[:5] %}
+                                    <span class="tag" style="background: #10b981; color: white;">{{ skill.strip() }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Terms -->
+                    <div style="margin-bottom: 2rem;">
+                        <label style="display: flex; align-items: start; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" required style="margin-top: 0.25rem;">
+                            <span style="font-size: 0.9rem; color: #64748b;">
+                                I confirm that all information provided is accurate and I agree to Mastersolis Infotech's 
+                                <a href="#" style="color: var(--primary-color);">Terms & Conditions</a> and 
+                                <a href="#" style="color: var(--primary-color);">Privacy Policy</a>.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1; min-width: 200px;">
+                            Submit Application 🚀
+                        </button>
+                        <a href="/careers" class="btn btn-secondary" style="min-width: 150px; text-align: center;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Application Tips -->
+            <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <h3 style="color: var(--primary-color);">💡 Application Tips</h3>
+                <ul style="margin: 1rem 0 0; padding-left: 1.5rem; color: #1e40af; line-height: 2;">
+                    <li>Write a personalized cover letter for this specific position</li>
+                    <li>Highlight relevant experience and skills that match the job requirements</li>
+                    <li>Ensure your resume is up-to-date and professional</li>
+                    <li>Double-check all information before submitting</li>
+                    <li>Track your application status in your dashboard</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

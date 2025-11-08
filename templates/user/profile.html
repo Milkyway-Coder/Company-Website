@@ -1,0 +1,164 @@
+<!-- templates/user/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}My Profile - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<div class="admin-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <h1 style="color: white;">My Profile</h1>
+        <div class="admin-nav" style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem;">
+            <a href="/user/dashboard" style="color: white;">Dashboard</a>
+            <a href="/user/applications" style="color: white;">My Applications</a>
+            <a href="/user/notifications" style="color: white;">Notifications</a>
+            <a href="/careers" style="color: white;">Browse Jobs</a>
+            <a href="/user/profile" style="background: rgba(255,255,255,0.2); color: white;">Profile</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <h2 class="card-title" style="margin: 0;">Profile Settings</h2>
+                        <p style="color: #64748b; margin: 0.5rem 0 0;">Keep your profile updated to improve your application success rate</p>
+                    </div>
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;">
+                        {{ user.full_name[0]|upper }}
+                    </div>
+                </div>
+
+                <form method="POST" action="/user/profile" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="full_name">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" 
+                               value="{{ user.full_name }}" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" class="form-control" id="email" 
+                                   value="{{ user.email }}" disabled>
+                            <small style="color: #64748b;">Email cannot be changed</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ user.phone }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ user.location or '' }}" placeholder="City, State, Country">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile_summary">Professional Summary</label>
+                        <textarea class="form-control" id="profile_summary" name="profile_summary" 
+                                  rows="4" placeholder="Brief overview of your professional background, skills, and career goals">{{ user.profile_summary or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="skills">Skills (comma-separated) *</label>
+                        <input type="text" class="form-control" id="skills" name="skills" 
+                               value="{{ user.skills or '' }}" 
+                               placeholder="e.g., Python, JavaScript, React, SQL, Project Management" required>
+                        <small style="color: #64748b;">Add relevant technical and soft skills</small>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="experience">Years of Experience *</label>
+                            <select class="form-control" id="experience" name="experience" required>
+                                <option value="">Select...</option>
+                                <option value="0-1 years" {% if user.experience == '0-1 years' %}selected{% endif %}>0-1 years</option>
+                                <option value="1-3 years" {% if user.experience == '1-3 years' %}selected{% endif %}>1-3 years</option>
+                                <option value="3-5 years" {% if user.experience == '3-5 years' %}selected{% endif %}>3-5 years</option>
+                                <option value="5-10 years" {% if user.experience == '5-10 years' %}selected{% endif %}>5-10 years</option>
+                                <option value="10+ years" {% if user.experience == '10+ years' %}selected{% endif %}>10+ years</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="education">Highest Education *</label>
+                            <select class="form-control" id="education" name="education" required>
+                                <option value="">Select...</option>
+                                <option value="High School" {% if user.education == 'High School' %}selected{% endif %}>High School</option>
+                                <option value="Bachelor's Degree" {% if user.education == "Bachelor's Degree" %}selected{% endif %}>Bachelor's Degree</option>
+                                <option value="Master's Degree" {% if user.education == "Master's Degree" %}selected{% endif %}>Master's Degree</option>
+                                <option value="PhD" {% if user.education == 'PhD' %}selected{% endif %}>PhD</option>
+                                <option value="Other" {% if user.education == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resume">Upload Resume (PDF, DOC, DOCX)</label>
+                        <input type="file" class="form-control" id="resume" name="resume" 
+                               accept=".pdf,.doc,.docx">
+                        {% if user.resume_path %}
+                        <div style="margin-top: 0.5rem; padding: 0.75rem; background: var(--light-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--success-color); font-weight: 600;">
+                                ✓ Resume uploaded: {{ user.resume_path }}
+                            </span>
+                            <a href="/uploads/resumes/{{ user.resume_path }}" target="_blank" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">
+                                View Resume
+                            </a>
+                        </div>
+                        {% else %}
+                        <small style="color: var(--warning-color);">
+                            ⚠️ No resume uploaded yet. Upload your resume to improve application chances.
+                        </small>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                        <a href="/user/dashboard" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Account Information -->
+            <div class="card" style="margin-top: 2rem;">
+                <h3 class="card-title">Account Information</h3>
+                <div style="display: grid; gap: 1rem;">
+                    <div style="padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Account Created</p>
+                        <strong>{{ user.created_at }}</strong>
+                    </div>
+                    <div style="padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Last Login</p>
+                        <strong>{{ user.last_login or 'N/A' }}</strong>
+                    </div>
+                    <div style="padding: 1rem; background: var(--light-color); border-radius: 8px;">
+                        <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Account Status</p>
+                        <strong style="color: var(--success-color);">✓ Active</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <h3 style="color: var(--primary-color);">🚀 Quick Actions</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <a href="/resume-builder" class="btn btn-secondary" style="width: 100%;">
+                        📄 Build Resume
+                    </a>
+                    <a href="/careers" class="btn btn-secondary" style="width: 100%;">
+                        🔍 Browse Jobs
+                    </a>
+                    <a href="/user/applications" class="btn btn-secondary" style="width: 100%;">
+                        📋 My Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

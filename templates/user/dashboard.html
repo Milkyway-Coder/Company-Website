@@ -1,0 +1,209 @@
+<!-- templates/user/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<div class="admin-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="color: white;">My Dashboard</h1>
+                <p style="opacity: 0.9; margin-top: 0.5rem;">Welcome back, {{ session.user_name }}! 👋</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <a href="/user/profile" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                    ⚙️ Profile Settings
+                </a>
+                <a href="/user/logout" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Logout</a>
+            </div>
+        </div>
+        <div class="admin-nav" style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem;">
+            <a href="/user/dashboard" style="background: rgba(255,255,255,0.2); color: white;">Dashboard</a>
+            <a href="/user/applications" style="color: white;">My Applications</a>
+            <a href="/user/notifications" style="color: white;">
+                Notifications 
+                {% if notifications|length > 0 %}
+                <span style="background: var(--error-color); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 0.25rem;">
+                    {{ notifications|length }}
+                </span>
+                {% endif %}
+            </a>
+            <a href="/careers" style="color: white;">Browse Jobs</a>
+            <a href="/user/profile" style="color: white;">Profile</a>
+        </div>
+    </div>
+</div>
+
+<section style="background: var(--light-color); padding: 2rem 0;">
+    <div class="container">
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white;">
+                <div class="stat-number" style="color: white;">{{ stats.total_applications }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Total Applications</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                <div class="stat-number" style="color: white;">{{ stats.pending }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Pending Review</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                <div class="stat-number" style="color: white;">{{ stats.shortlisted }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Shortlisted</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white;">
+                <div class="stat-number" style="color: white;">{{ stats.selected }}</div>
+                <div class="stat-label" style="color: rgba(255,255,255,0.9);">Selected</div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+            <!-- Recent Applications -->
+            <div>
+                <div class="card">
+                    <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2 class="card-title" style="margin: 0;">Recent Applications</h2>
+                        <a href="/user/applications" class="btn btn-secondary" style="padding: 0.5rem 1rem;">View All →</a>
+                    </div>
+                    
+                    {% if recent_applications %}
+                    <div class="applications-list">
+                        {% for app in recent_applications %}
+                        <div class="application-item" style="padding: 1.5rem; border: 2px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; transition: all 0.3s;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <h3 style="color: var(--primary-color); margin: 0 0 0.5rem 0;">{{ app.job_title }}</h3>
+                                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; color: #64748b;">
+                                        <span>🏢 {{ app.department }}</span>
+                                        <span>📍 {{ app.location }}</span>
+                                    </div>
+                                </div>
+                                <span class="badge 
+                                    {% if app.status == 'selected' %}badge-success
+                                    {% elif app.status == 'shortlisted' %}badge-warning
+                                    {% elif app.status == 'rejected' %}badge-error
+                                    {% else %}badge-info{% endif %}">
+                                    {{ app.status|title }}
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: #64748b;">
+                                    <span>🎯 AI Match: <strong>{{ app.ai_score }}%</strong></span>
+                                    <span>📅 Applied: {{ app.created_at }}</span>
+                                </div>
+                                <a href="/user/applications" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.9rem;">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 3rem; background: var(--light-color); border-radius: 8px;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+                        <p style="color: #64748b; margin-bottom: 1rem;">No applications yet</p>
+                        <a href="/careers" class="btn btn-primary">Browse Open Positions</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Saved Jobs -->
+                {% if saved_jobs %}
+                <div class="card" style="margin-top: 2rem;">
+                    <h2 class="card-title">Saved Jobs ({{ stats.saved_jobs }})</h2>
+                    <div style="display: grid; gap: 1rem;">
+                        {% for job in saved_jobs %}
+                        <div style="padding: 1rem; background: var(--light-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 0.5rem 0; color: var(--dark-color);">{{ job.title }}</h4>
+                                <p style="margin: 0; font-size: 0.9rem; color: #64748b;">{{ job.department }} • {{ job.location }}</p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="/user/apply/{{ job.id }}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Apply</a>
+                                <a href="/user/unsave-job/{{ job.id }}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Remove</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Notifications -->
+                <div class="card">
+                    <h3 class="card-title">Notifications</h3>
+                    {% if notifications %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for notification in notifications %}
+                        <div style="padding: 1rem; background: 
+                            {% if notification.notification_type == 'application' %}#dbeafe
+                            {% elif notification.notification_type == 'status_update' %}#fef3c7
+                            {% else %}#f0fdf4{% endif %}; 
+                            border-radius: 8px; border-left: 4px solid 
+                            {% if notification.notification_type == 'application' %}var(--primary-color)
+                            {% elif notification.notification_type == 'status_update' %}var(--warning-color)
+                            {% else %}var(--success-color){% endif %};">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 0.95rem;">{{ notification.title }}</h4>
+                            <p style="margin: 0; font-size: 0.85rem; color: #64748b;">{{ notification.message }}</p>
+                            <p style="margin: 0.5rem 0 0; font-size: 0.75rem; color: #94a3b8;">{{ notification.created_at }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <a href="/user/notifications" style="display: block; text-align: center; margin-top: 1rem; color: var(--primary-color); text-decoration: none; font-weight: 600;">
+                        View All Notifications →
+                    </a>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; background: var(--light-color); border-radius: 8px;">
+                        <p style="color: #64748b; margin: 0;">No new notifications</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3 class="card-title">Quick Actions</h3>
+                    <div style="display: grid; gap: 0.75rem;">
+                        <a href="/careers" class="btn btn-primary" style="width: 100%; text-align: center;">
+                            🔍 Browse Jobs
+                        </a>
+                        <a href="/user/profile" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                            👤 Update Profile
+                        </a>
+                        <a href="/resume-builder" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                            📄 Build Resume
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="card" style="margin-top: 1.5rem; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);">
+                    <h3 style="color: #92400e; margin: 0 0 1rem 0;">💡 Career Tips</h3>
+                    <ul style="margin: 0; padding-left: 1.25rem; color: #78350f; line-height: 1.8;">
+                        <li>Keep your profile updated</li>
+                        <li>Tailor applications to each job</li>
+                        <li>Follow up on shortlisted applications</li>
+                        <li>Highlight relevant skills</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.application-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 968px) {
+    section > .container > div[style*="grid-template-columns: 2fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

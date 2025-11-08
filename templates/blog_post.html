@@ -1,0 +1,70 @@
+<!-- templates/blog_post.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - Mastersolis Infotech{% endblock %}
+
+{% block content %}
+<section style="padding: 80px 0;">
+    <div class="container">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div class="card">
+                <h1>{{ post.title }}</h1>
+                <p style="color: #64748b; margin-bottom: 2rem;">
+                    By {{ post.author }} | {{ post.created_at }}
+                </p>
+                
+                {% if post.tags %}
+                <div class="project-tags" style="margin-bottom: 2rem;">
+                    {% for tag in post.tags.split(',') %}
+                    <span class="tag">{{ tag.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div style="line-height: 1.8; white-space: pre-wrap;">{{ post.content }}</div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <button id="summarizeBtn" class="btn btn-primary" onclick="summarizePost()">AI Summarize</button>
+                    <div id="summary" style="margin-top: 1rem; padding: 1rem; background: var(--light-color); border-radius: 8px; display: none;">
+                        <strong>AI Summary:</strong>
+                        <p id="summaryText"></p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <a href="/blog" class="btn btn-secondary">← Back to Blog</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+async function summarizePost() {
+    const btn = document.getElementById('summarizeBtn');
+    const summaryDiv = document.getElementById('summary');
+    const summaryText = document.getElementById('summaryText');
+    
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    
+    try {
+        const response = await fetch('/api/generate-summary', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({content: `{{ post.content | replace("'", "\\'") | replace("\n", " ") }}`})
+        });
+        
+        const data = await response.json();
+        summaryText.textContent = data.summary;
+        summaryDiv.style.display = 'block';
+        btn.textContent = 'Summarized!';
+    } catch (error) {
+        summaryText.textContent = 'Error generating summary. Please try again.';
+        summaryDiv.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'AI Summarize';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+<!-- templates/admin/manage_jobs.html -->
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container">
+        <h1>Manage Job Postings</h1>
+        <div class="admin-nav">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/admin/applications">Applications</a>
+            <a href="/admin/blog">Manage Blog</a>
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">Add New Job</h2>
+            <form method="POST" action="/admin/jobs">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label for="title">Job Title *</label>
+                    <input type="text" class="form-control" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <input type="text" class="form-control" id="department" name="department" required>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" class="form-control" id="location" name="location" required>
+                </div>
+                <div class="form-group">
+                    <label for="job_type">Job Type *</label>
+                    <select class="form-control" id="job_type" name="job_type" required>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Internship">Internship</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea class="form-control" id="description" name="description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="requirements">Requirements (comma-separated) *</label>
+                    <input type="text" class="form-control" id="requirements" name="requirements" placeholder="Python, Flask, React" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Job</button>
+            </form>
+        </div>
+
+        <h2>Current Job Postings</h2>
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Posted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td>{{ job.title }}</td>
+                        <td>{{ job.department }}</td>
+                        <td>{{ job.location }}</td>
+                        <td>{{ job.job_type }}</td>
+                        <td><span class="badge badge-success">{{ job.status }}</span></td>
+                        <td>{{ job.created_at }}</td>
+                        <td>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="job_id" value="{{ job.id }}">
+                                <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;" onclick="return confirm('Delete this job?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
